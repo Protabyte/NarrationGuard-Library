@@ -41,3 +41,9 @@ Run `sh ports/check.sh` with all four toolchains and the .NET 10 SDK. For the se
 3. The comparison uses the ordinary case projection of the C# result. Agreement can miss a shared error and does not establish semantic fidelity or full API parity.
 
 To run just one ordinary suite, for example Python, use `cd ports && python3 verify.py python3 python/run.py`.
+
+## Continuous integration
+
+[Five-language CI](https://github.com/Protabyte/NarrationGuard-Library/actions/workflows/narrationguard.yml) runs on pull requests into main, pushes to main and manual dispatch. One Ubuntu job checks vocabulary drift, the .NET native suite, the shared cases, cross-language comparisons and all four port quickstarts. Reproduce the two suites locally with `sh check.sh` and `sh ports/check.sh` from the repository root.
+
+Only public fixtures and synthetic inputs generated from checked-in code belong in CI. Keep independent blind evaluations outside this repository, including workflow inputs, logs and artifacts.

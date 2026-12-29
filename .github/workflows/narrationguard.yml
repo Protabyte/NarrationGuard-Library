@@ -1,0 +1,63 @@
+name: NarrationGuard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: narrationguard-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Five-language conformance
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26'
+          package-manager-cache: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: '1.27.x'
+          cache: false
+      - name: Select stable Rust and check native dependency
+        run: |
+          rustup toolchain install stable --profile minimal --no-self-update
+          rustup default stable
+          rustc --version
+          pkg-config --modversion libcrypto
+      - name: Check generated Go and Rust vocabulary
+        run: |
+          python3 ports/tables.py
+          git diff --exit-code -- ports/go/tables.go ports/rust/src/tables.rs
+      - name: Run .NET native checks and runner self-tests
+        run: sh check.sh
+      - name: Check public cases and compare Rust, Go, JavaScript and Python with C#
+        run: sh ports/check.sh
+      - name: Exercise all four port quickstarts
+        run: |
+          python3 ports/python/quickstart.py
+          node ports/js/quickstart.mjs
+          (cd ports/go && go run ./cmd/quickstart)
+          cargo run --locked --manifest-path ports/rust/Cargo.toml --example quickstart
