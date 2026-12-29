@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <!-- The case program compares the word lists with contract/ruleset-1.json. -->
+    <InternalsVisibleTo Include="Protabyte.NarrationGuard.Cases" />
+  </ItemGroup>
+</Project>

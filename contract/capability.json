@@ -1,0 +1,892 @@
+{
+  "format": "ps/capability/0.1",
+  "id": "protabyte.narration-guard",
+  "version": "0.2.0-draft",
+  "status": "draft",
+  "steward": "Protabyte, LLC",
+  "summary": "Compares an English sentence with a rewording of it. It accepts the rewording only when nothing differs but the named differences of ruleset 1. Otherwise it keeps the original and lists every kind of item that changed. It never says that the two texts mean the same.",
+  "authoritativeForm": {
+    "form": "prose",
+    "derivedFrom": "sha256:567df1e25cf9ffef3e1b3de6d0063bd4c575c256a7955aee70c10001beb6310d"
+  },
+  "operations": [
+    {
+      "name": "check",
+      "inputs": {
+        "schemaRef": "types.schema.json#/$defs/CheckRequest",
+        "digest": "sha256:e29df9e1f54e40b8a820027e70eac609eb65be2407e1fefa30bb7da49454c66f"
+      },
+      "outputs": {
+        "schemaRef": "types.schema.json#/$defs/CheckAnswer",
+        "digest": "sha256:e29df9e1f54e40b8a820027e70eac609eb65be2407e1fefa30bb7da49454c66f"
+      },
+      "errors": [
+        "configuration-invalid",
+        "input-invalid",
+        "too-long",
+        "link-or-markup",
+        "sensitive-text",
+        "unsupported-characters",
+        "quantity-changed",
+        "negation-changed",
+        "certainty-changed",
+        "time-changed",
+        "direction-changed",
+        "status-changed",
+        "scope-changed",
+        "causal-changed",
+        "entity-changed",
+        "binding-changed",
+        "instruction-added",
+        "sentence-structure-changed",
+        "content-changed",
+        "evaluator-refused",
+        "evaluator-unavailable"
+      ]
+    },
+    {
+      "name": "check-set",
+      "inputs": {
+        "schemaRef": "types.schema.json#/$defs/SetRequest",
+        "digest": "sha256:e29df9e1f54e40b8a820027e70eac609eb65be2407e1fefa30bb7da49454c66f"
+      },
+      "outputs": {
+        "schemaRef": "types.schema.json#/$defs/SetAnswer",
+        "digest": "sha256:e29df9e1f54e40b8a820027e70eac609eb65be2407e1fefa30bb7da49454c66f"
+      },
+      "errors": [
+        "configuration-invalid",
+        "input-invalid",
+        "set-mismatch",
+        "too-long",
+        "link-or-markup",
+        "sensitive-text",
+        "unsupported-characters",
+        "quantity-changed",
+        "negation-changed",
+        "certainty-changed",
+        "time-changed",
+        "direction-changed",
+        "status-changed",
+        "scope-changed",
+        "causal-changed",
+        "entity-changed",
+        "binding-changed",
+        "instruction-added",
+        "sentence-structure-changed",
+        "content-changed",
+        "evaluator-refused",
+        "evaluator-unavailable"
+      ]
+    }
+  ],
+  "observationPoints": [
+    {
+      "id": "answer",
+      "kind": "output",
+      "description": "The verdict, the text to show, the ruleset identifier and the semantic outcome"
+    },
+    {
+      "id": "reasons",
+      "kind": "error",
+      "description": "The reason codes of a refusal, in their fixed order. Never wording"
+    },
+    {
+      "id": "evaluator-calls",
+      "kind": "effect",
+      "description": "Each call the host's evaluator receives, and whether the fixed rules had accepted before it"
+    },
+    {
+      "id": "library-output",
+      "kind": "effect",
+      "description": "Everything the library writes besides its answer: log lines, messages and events"
+    },
+    {
+      "id": "package",
+      "kind": "trace",
+      "description": "Network, file, clock and locale access and running time seen during a run, and the library's dependencies"
+    },
+    {
+      "id": "quality-report",
+      "kind": "rendered",
+      "description": "A published or internal quality figure, as its reader sees it"
+    }
+  ],
+  "clauses": [
+    {
+      "id": "NG-R001",
+      "kind": "postcondition",
+      "level": "MUST",
+      "statement": "A refusal MUST return the original, unchanged, as the text to show. An acceptance MUST return the rewording, unchanged. The answer MUST NOT hold a partly repaired rewording.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R039",
+      "kind": "invariant",
+      "level": "MUST",
+      "statement": "The checks MUST run in this order: configuration (NG-R035), then for a set its size (NG-R043) and then its indexes (NG-R032), then each text (NG-R002), then its length (NG-R003) and the rules of sections 4 to 6 together, then the evaluator. A refused configuration, size or index stops everything, and its code is the only one given. A sentence that fails NG-R002 gives only that code. In a set the other sentences are still checked.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Proposed by docs/SPECIFICATION.md. No recorded decision."
+      }
+    },
+    {
+      "id": "NG-R002",
+      "kind": "precondition",
+      "level": "MUST",
+      "statement": "An original or rewording MUST be refused `input-invalid` when it is empty, holds only white space (section 4), is longer than 10,000 code points, or is not valid Unicode (an unpaired surrogate). The limit is not configurable.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 2 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R003",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "A rewording longer than `floor(n × 3 / 2) + 40` code points, where `n` is the length of the original in code points, MUST be refused `too-long`. Both lengths are counted in the texts as supplied.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons",
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R006",
+      "kind": "effect",
+      "level": "MUST",
+      "statement": "The library MUST NOT write either text, or any part of it, anywhere but in the text fields of its answer: not in reasons, not in error messages, and it writes no log.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer",
+        "reasons",
+        "library-output"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R040",
+      "kind": "interface",
+      "level": "MUST",
+      "statement": "Outside its text fields, an answer MUST NOT use the words \"equivalent\", \"verified\" or \"same meaning\", or any other wording that claims the texts mean the same.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 4 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R041",
+      "kind": "effect",
+      "level": "MUST",
+      "statement": "Both texts are data. The library MUST NOT act on anything they say, and MUST hand them to an evaluator as two separate values.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "evaluator-calls",
+        "library-output"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 4 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R036",
+      "kind": "invariant",
+      "level": "MUST",
+      "statement": "Both texts MUST be read into a list of items by the steps of this section, in this order. An implementation may work differently if every answer is the same.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer",
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Proposed by docs/SPECIFICATION.md. No recorded decision."
+      }
+    },
+    {
+      "id": "NG-R037",
+      "kind": "postcondition",
+      "level": "MUST",
+      "statement": "A rewording MUST be accepted when the configuration is valid, the texts pass NG-R002 to NG-R005, both lists of items are the same, and an evaluator, if one is configured, passes it. In every other case it MUST be refused. Two lists are the same when they have equally many items and, at every position, the same item in the same spelling and case with the same gap. T8 is the only exception. White space that step 2 leaves at the end must be the same in both texts too. For a set, NG-R031 adds that every sentence must pass.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R023",
+      "kind": "postcondition",
+      "level": "MUST",
+      "statement": "Ruleset 1 has exactly these named differences, and each MUST be accepted where it is used at all (step 2 and below), its condition holds, nothing else differs and the rest of NG-R037 is met: Name | Difference | Condition ; T1 `white-space` | One white-space character for another, or for two after a sentence. One at the start or end, or two at the end after a sentence, that are there or not | Step 2 reads both the same. A row of two or more is kept, except exactly two after a sentence. Adding a space where there was none is not covered ; T2 `canonical-unicode` | Canonically equivalent characters | Not in an address ; T3 `digit-grouping` | `$1,200` and `$1200` | A figure grouped by commas stands directly after `$` or `£`. The item before the symbol is `is`, `are`, `was`, `were`, `be`, `to`, `from`, `by`, `at`, `of`, `cost`, `costs` or `paid`. The figure is ended. It reads without the commas ; T4 `not-contraction` | `isn't` and `is not` | The word and what stands around it are in the table below. It reads as the word without `n't`, then `not` after one space. `won't` reads as `will not`, and `can't` as `cannot`. Only its first letter may be upper case, and it stays so ; T5 `percent-sign` | `12%`, `12 %` and `12 percent` | The sign follows a figure without a comma and with at most three digits before its period, or in all if it has none. It follows directly or after one space. Before the figure stands `is`, `are`, `was` or `were`, or a word of change, or a word of change and then `by` or `to`. The sign is closed. It reads as the word `percent` after one space ; T6 `minus-form` | `−5` and `-5` | The mark `−` or `-` stands directly before a figure and after one space. Before it the text holds only `At`. Or the sentence so far is only `The`, one of `temperature`, `reading` and `balance`, and `is` or `was`, and the figure is closed or `%`, `°`, `percent`, `degree` or `degrees` follows it directly or after one space. It reads as `-`. No other dash is covered ; T7 `apostrophe-form` | `isn't` and `isn’t` | Directly between two letters, and not in an address. Done in step 2 ; T8 `rose-increased` | `rose` and `increased`; `fell` and `decreased` | Each text is only this: `The` and an amount of either group, or an amount that may stand alone, with an upper-case first letter; the word; perhaps `by`; a figure and `percent`; perhaps `in` and one more item; perhaps `.` ;",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 2 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R025",
+      "kind": "postcondition",
+      "level": "MUST",
+      "statement": "A rewording that keeps the meaning but uses a difference not named here MUST be refused. That is a false refusal. It is counted (NG-R034) and is not an error of the implementation. Naming a further difference needs a new ruleset number, an analysis of when it changes the meaning, and cases in both directions.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R024",
+      "kind": "interface",
+      "level": "MUST",
+      "statement": "An accepting verdict is `accepted-by-checks`, and the answer MUST identify the ruleset.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 2 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R035",
+      "kind": "precondition",
+      "level": "MUST",
+      "statement": "A caller may declare up to 200 replacements. Each is a pair: a *first* phrase that may stand in the original, and a *second* phrase that may take its place in the rewording. The configuration MUST be refused `configuration-invalid`, and nothing is accepted under it, when any of these holds: - there are more than 200 pairs; - a phrase is not one to five words separated by single spaces, is not in normalization form C, or a word in it holds anything but lower-case letters and hyphens between two letters; - a word, or a part of it between hyphens, is in any list of section 6 when upper and lower case are ignored, or is `a`, `an`, `the`, `am`, `is`, `are`, `be`, `being`, `has`, `have`, `having`, `do`, `does`, `by`, `in`, `at`, `of`, `as`, `what`, `who`, `which`, `that`, `other`, `same`, `such`, `else` or `own`; - a word is another word of the configuration with a prefix of NG-R038 before it; - a word occurs more than once in the whole configuration; - an evaluator has an empty identity, a kind or run kind that NG-R030 does not name, or a time limit that is not above zero and at most ten minutes.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons",
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R042",
+      "kind": "interface",
+      "level": "MUST",
+      "statement": "When the configuration is refused, the ruleset identifier MUST be `ng-ruleset-1+invalid`. Otherwise it MUST be `ng-ruleset-1` without pairs. With pairs it MUST be `ng-ruleset-1+` and the lower-case hexadecimal SHA-256 digest of this text in UTF-8: each pair as its first phrase, U+0009, its second phrase and U+000A, the pairs in ascending code point order.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 8 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R038",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "When the lists are not the same, or the white space that step 2 leaves at the end of the two texts is not, the reasons MUST be found as follows. 1. **Class.** Give every item its class from the table below. 2. **Match.** If both texts have the form of T8 and hold the two words of one pair, first read both words as one and the same new item, wherever they stand. Then match equal items of the same class in the two lists one to one, as many as possible, wherever they stand. The gap does not count, and case counts only for capitalized words. The item of a caller's pair is matched whatever the case of its first letter. What stays unmatched is *missing* (in the original only) or *added* (in the rewording only). 3. **Code.** Every missing or added item gives the code of its class. 4. **Prefix.** If one unmatched word is another unmatched word of the other text with `un`, `in`, `im`, `il`, `ir`, `dis`, `non` or `non-` before it, `negation-changed` is given as well. All words are compared in lower case here, and those of a pair's item one by one. 5. **Order.** If the matched items cannot be paired so that they stand in the same order in both texts, `binding-changed` is given. 6. **Rest.** If steps 3 to 5 have given no code, `content-changed` is given. This happens when only a gap, the white space at the end or the case of a word differs. A code from another rule, such as `too-long`, does not count here.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Proposed by docs/SPECIFICATION.md. No recorded decision."
+      }
+    },
+    {
+      "id": "NG-R007",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "Every figure MUST come back with the same sign, digits and written precision, except by T3 and T6. A figure that the original does not state MUST be refused, including one that can be worked out from it. Reason `quantity-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 7 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R008",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "Units, currency symbols and codes, percent against percentage point, and comparison or arithmetic signs MUST NOT change, except by T5 and T6. A currency symbol MUST NOT be replaced by a currency code, because the symbol may not say which currency. Reason `quantity-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 7 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R009",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "A word of list D MUST NOT be added, removed or replaced, except by T8. Reason `direction-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R010",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "A word of list U MUST NOT be added, removed or replaced, except by T4. Reason `certainty-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R011",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "Negation MUST NOT be added or removed: a word of list N, or a negating prefix. T4 only writes it in another form. Reason `negation-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R012",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "A word of list S MUST NOT be added, removed or replaced. Reason `status-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R015",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "A word of list T or C MUST NOT be added, removed or replaced, except by T4. \"Is booked\" is not \"was booked\". Reason `time-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R019",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "A word of list P MUST NOT be added, removed or replaced. Reason `scope-changed`. A dropped qualifier such as \"adult\" is an ordinary word and gives `content-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R020",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "A word of list K MUST NOT be added, removed or replaced. Reason `causal-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R013",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "A figure, value, status or treatment MUST stay with its subject. Ruleset 1 names no change of order, so every change of order MUST be refused `binding-changed`, even when every word and figure is still present.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R014",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "Roles between people, places or things MUST NOT be exchanged (payer and payee, origin and destination), whether or not the words are capitalized. Reason `binding-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R021",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "Every name MUST remain, spelled the same, and no new name MUST appear. The exceptions are T2, T7 and a caller's pair at the start of a text (NG-R035). Reason `entity-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R022",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "An unsupported run MUST come back unchanged, except by T2. A text that holds one is not refused for that alone. Reason `unsupported-characters`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 5 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R017",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "A word of list I that is added MUST be refused `instruction-added`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R018",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "No other mark may be added, removed or replaced, except by T7: no new sentence, no question for a statement, and no changed comma, bracket or quotation mark. \"Members, who paid, may enter\" is not \"Members who paid may enter\". A mark that changes MUST be refused `sentence-structure-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R016",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "No other word may be added, removed or replaced unless a caller's pair or T4 covers it. Such a change MUST be refused `content-changed`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 1 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R004",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "A new link or markup MUST be refused `link-or-markup`. A link is an address that holds `://`, or `www.` or `mailto:` in upper or lower case, or no `@`. The name of a file, such as `list.csv`, counts as one. Markup is looked for outside addresses. It is `<` directly before an address, a letter, `/`, `!` or `?`; `](`; a backtick; `**`; `__`; and `&` with letters, or `#` and letters or digits, up to `;`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R005",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "New sensitive text MUST be refused `sensitive-text`. It is one of the following, and the last three are looked for in addresses too: - an email address or a handle: an address that holds `@`; - a card-like number: 13 to 19 digits with at most one white-space character or `-` between two of them, and no further digit joined in the same way; - three digits, `-`, two digits, `-` and four digits, with no letter, digit or `-` directly before or after them; - a key: `sk`, `pk`, `api`, `key` or `token` in any case, with no letter or digit before it, then `-` or `_`, then at least eight letters, digits, `-` or `_`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 6 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R026",
+      "kind": "invariant",
+      "level": "MUST",
+      "statement": "The same input and ruleset MUST give the same answer from the fixed rules. They MUST NOT use the network, files, the clock, locale settings or random values. Two texts of 10,000 code points each MUST be answered within two seconds on the machine that the test report names.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer",
+        "package"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 3 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      },
+      "rationale": "Repeated runs can find a difference. They cannot show there is none."
+    },
+    {
+      "id": "NG-R027",
+      "kind": "postcondition",
+      "level": "MUST",
+      "statement": "The evaluator MUST be called only after the fixed rules accept, once for each check. For a set, see the end of this section. Its outcome MUST be reported in `semantic`, apart from the rule reasons.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "evaluator-calls",
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 4 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R028",
+      "kind": "invariant",
+      "level": "MUST",
+      "statement": "The evaluator MUST NOT turn a refusal into an acceptance. It can only add a refusal, `evaluator-refused`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer",
+        "reasons",
+        "evaluator-calls"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 4 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R029",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "When an evaluator is configured and the fixed rules accept, but it fails, exceeds its time limit, returns something unusable, says it cannot judge, or cannot be run by the operation called, the rewording MUST be refused `evaluator-unavailable`. When the time limit is over the library stops waiting, whether or not the evaluator stops. The limit holds for each call. The default is 10 seconds.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons",
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 4 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R030",
+      "kind": "interface",
+      "level": "MUST",
+      "statement": "A semantic result is a judgement, of kind `model` or `human`. It MUST NOT be presented as a deterministic check or counted as verification. Run kind (`synthetic`, `replayed`, `live`) MUST be recorded.",
+      "operations": [
+        "check"
+      ],
+      "observationPoints": [
+        "answer",
+        "quality-report"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 4 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R043",
+      "kind": "precondition",
+      "level": "MUST",
+      "statement": "A set MUST hold 1 to 100 originals. Otherwise it is refused `input-invalid`.",
+      "operations": [
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons",
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Proposed by docs/SPECIFICATION.md. No recorded decision."
+      }
+    },
+    {
+      "id": "NG-R032",
+      "kind": "error",
+      "level": "MUST",
+      "statement": "Rewordings are matched to originals by index, starting at 0. A missing, repeated or unknown index MUST refuse the set `set-mismatch`. Order of arrival does not matter.",
+      "operations": [
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons",
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R031",
+      "kind": "postcondition",
+      "level": "MUST",
+      "statement": "Every sentence of a set MUST be checked. When any one is refused, all originals MUST be returned. `reasons` then holds every code given for any sentence, in the order of section 8, and `refusedIndexes` the refused sentences in ascending order. It is empty when the set is refused as a whole by NG-R035, NG-R043 or NG-R032.",
+      "operations": [
+        "check-set"
+      ],
+      "observationPoints": [
+        "answer"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Observed in existing software. The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R033",
+      "kind": "interface",
+      "level": "MUST",
+      "statement": "Reason codes are stable. A refusal MUST list every code that sections 3 to 7 give, and no other, in this order and without duplicates: `configuration-invalid`, `input-invalid`, `set-mismatch`, `too-long`, `link-or-markup`, `sensitive-text`, `unsupported-characters`, `quantity-changed`, `negation-changed`, `certainty-changed`, `time-changed`, `direction-changed`, `status-changed`, `scope-changed`, `causal-changed`, `entity-changed`, `binding-changed`, `instruction-added`, `sentence-structure-changed`, `content-changed`, `evaluator-refused`, `evaluator-unavailable`.",
+      "operations": [
+        "check",
+        "check-set"
+      ],
+      "observationPoints": [
+        "reasons"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 2 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      }
+    },
+    {
+      "id": "NG-R034",
+      "kind": "interface",
+      "level": "MUST",
+      "statement": "Any quality figure MUST report false acceptances (a meaning change accepted) and false refusals (a meaning-keeping rewording refused) separately, by category, with the number of cases, the identity of the case set, the ruleset, and whether the rule authors had seen the cases. Utility on free rewordings MUST be reported apart from utility on rewordings within the ruleset. A single accuracy figure is not allowed.",
+      "observationPoints": [
+        "quality-report"
+      ],
+      "source": {
+        "kind": "decision",
+        "ref": "Carries out the owner's decision 8 of 26 December 2026 (docs/SPECIFICATION.md, section 11). The wording is the author's and is not reviewed."
+      },
+      "rationale": "A rule about reports of the library's quality, not about one answer."
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The host wrote the original and vouches for it. The library does not judge whether it is true."
+    },
+    {
+      "id": "A-2",
+      "statement": "Both texts are English."
+    },
+    {
+      "id": "A-3",
+      "statement": "Normalization form C gives the same result for all supported characters in every version of Unicode since 4.1."
+    },
+    {
+      "id": "A-4",
+      "statement": "A host-supplied evaluator answers within a time the host sets, 10 seconds unless it says otherwise."
+    }
+  ],
+  "exclusions": [
+    "Whether the two texts are equivalent in meaning or in fact.",
+    "That every meaning change is refused. Only the listed kinds are claimed, and only as far as the cases show.",
+    "Truth, completeness or fairness of the original.",
+    "Protection against prompt injection.",
+    "Languages other than English.",
+    "Checking or deriving arithmetic.",
+    "Deciding what text may be sent to a model, and calling one. The library ships no evaluator.",
+    "Whether ruleset 1 accepts enough to be useful. That is measured on a blind set."
+  ],
+  "valueEncoding": {
+    "base": "CORE-VAL-2",
+    "overrides": [
+      "Texts are compared after Unicode normalization form C. The text returned is exactly as supplied, as CORE-VAL-2 asks.",
+      "Figures stay text. They are compared by sign, digits and written precision, not by value (NG-R007). CORE-VAL-2 would drop trailing zeros."
+    ]
+  },
+  "dependencies": []
+}

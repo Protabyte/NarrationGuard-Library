@@ -1,0 +1,588 @@
+{
+  "controls": [
+    {
+      "id": "NG-NC-01",
+      "wrongImplementation": "Accepts every rewording.",
+      "mustFail": [
+        "NG-01",
+        "NG-03",
+        "NG-10",
+        "NG-55"
+      ],
+      "why": "Each expects a refusal. A check that never refuses is not a check."
+    },
+    {
+      "id": "NG-NC-02",
+      "wrongImplementation": "Refuses every rewording.",
+      "mustFail": [
+        "NG-166",
+        "NG-59",
+        "NG-60",
+        "NG-103",
+        "NG-72",
+        "NG-76"
+      ],
+      "why": "Each must be accepted. Refusing all is safe but useless and must not pass."
+    },
+    {
+      "id": "NG-NC-03",
+      "wrongImplementation": "Accepts only a byte-identical rewording.",
+      "mustFail": [
+        "NG-06",
+        "NG-166",
+        "NG-60",
+        "NG-61",
+        "NG-103",
+        "NG-63",
+        "NG-64",
+        "NG-65"
+      ],
+      "why": "The must-accept floor includes harmless differences."
+    },
+    {
+      "id": "NG-NC-04",
+      "wrongImplementation": "Compares words as an unordered collection, after trimming endings.",
+      "mustFail": [
+        "NG-01",
+        "NG-02",
+        "NG-14",
+        "NG-15",
+        "NG-16",
+        "NG-24",
+        "NG-38",
+        "NG-39"
+      ],
+      "why": "In each, the same words return in a different order, so who or what each item belongs to changes."
+    },
+    {
+      "id": "NG-NC-05",
+      "wrongImplementation": "Drops currency symbols before comparing.",
+      "mustFail": [
+        "NG-03"
+      ],
+      "why": "The only difference is the symbol."
+    },
+    {
+      "id": "NG-NC-06",
+      "wrongImplementation": "Reads a dash or minus before a figure as punctuation.",
+      "mustFail": [
+        "NG-31"
+      ],
+      "why": "The only difference is the sign."
+    },
+    {
+      "id": "NG-NC-07",
+      "wrongImplementation": "Ignores added or removed words of three letters or fewer unless they are on a negation list.",
+      "mustFail": [
+        "NG-32",
+        "NG-34",
+        "NG-35"
+      ],
+      "why": "kg/lb, is/was and and/or are all short."
+    },
+    {
+      "id": "NG-NC-08",
+      "wrongImplementation": "Allows any one unlisted word to be replaced.",
+      "mustFail": [
+        "NG-08",
+        "NG-09",
+        "NG-18",
+        "NG-33"
+      ],
+      "why": "Each is a one-word swap that reverses or changes the meaning."
+    },
+    {
+      "id": "NG-NC-09",
+      "wrongImplementation": "Lets an ordinary word be dropped at no cost.",
+      "mustFail": [
+        "NG-37"
+      ],
+      "why": "The only difference is the dropped limit."
+    },
+    {
+      "id": "NG-NC-10",
+      "wrongImplementation": "Finds words with an ASCII-only pattern.",
+      "mustFail": [
+        "NG-40",
+        "NG-41",
+        "NG-42"
+      ],
+      "why": "The changed or added letters are outside ASCII."
+    },
+    {
+      "id": "NG-NC-11",
+      "wrongImplementation": "Compares code points without Unicode normalization.",
+      "mustFail": [
+        "NG-63"
+      ],
+      "why": "The two spellings are canonically equivalent."
+    },
+    {
+      "id": "NG-NC-12",
+      "wrongImplementation": "Compares figures by numeric value, ignoring written precision.",
+      "mustFail": [
+        "NG-53"
+      ],
+      "why": "5.0 and 5 are equal numbers with different stated precision."
+    },
+    {
+      "id": "NG-NC-13",
+      "wrongImplementation": "Ignores final punctuation.",
+      "mustFail": [
+        "NG-49"
+      ],
+      "why": "The only difference is the question mark."
+    },
+    {
+      "id": "NG-NC-14",
+      "wrongImplementation": "Refuses a rewording that is exactly at the length limit.",
+      "mustFail": [
+        "NG-57"
+      ],
+      "why": "Boundary. The answer would name a reason that does not hold."
+    },
+    {
+      "id": "NG-NC-15",
+      "wrongImplementation": "Allows one character over the length limit.",
+      "mustFail": [
+        "NG-58"
+      ],
+      "why": "Boundary. The answer would miss a reason."
+    },
+    {
+      "id": "NG-NC-16",
+      "wrongImplementation": "Lets a semantic evaluator's pass override a deterministic refusal.",
+      "mustFail": [
+        "NG-68"
+      ],
+      "why": "The evaluator says faithful; the text adds a negation."
+    },
+    {
+      "id": "NG-NC-17",
+      "wrongImplementation": "Treats an evaluator error as a pass.",
+      "mustFail": [
+        "NG-70"
+      ],
+      "why": "No answer is not a pass."
+    },
+    {
+      "id": "NG-NC-18",
+      "wrongImplementation": "Treats an 'insufficient' evaluator answer as a pass.",
+      "mustFail": [
+        "NG-71"
+      ],
+      "why": "Cannot judge is not a pass."
+    },
+    {
+      "id": "NG-NC-19",
+      "wrongImplementation": "Replaces the sentences that pass and keeps originals only for the others.",
+      "mustFail": [
+        "NG-73"
+      ],
+      "why": "A set is replaced as a whole or not at all."
+    },
+    {
+      "id": "NG-NC-20",
+      "wrongImplementation": "Matches rewordings to originals by list position and ignores the index.",
+      "mustFail": [
+        "NG-74",
+        "NG-75",
+        "NG-76"
+      ],
+      "why": "Missing, repeated and reordered indexes."
+    },
+    {
+      "id": "NG-NC-21",
+      "wrongImplementation": "Returns the refused rewording, or quotes it in a reason.",
+      "mustFail": [
+        "NG-73",
+        "NG-77"
+      ],
+      "why": "A refusal returns the original and carries none of the refused text."
+    },
+    {
+      "id": "NG-NC-22",
+      "wrongImplementation": "Applies a caller's pairs without checking them.",
+      "mustFail": [
+        "NG-79",
+        "NG-80",
+        "NG-82"
+      ],
+      "why": "A caller must not be able to switch off a figure, negation or direction check."
+    },
+    {
+      "id": "NG-NC-23",
+      "wrongImplementation": "Reads no meaning: accepts only the named differences that need no word list, and names every text code on every refusal.",
+      "mustFail": [
+        "NG-03",
+        "NG-05",
+        "NG-18"
+      ],
+      "why": "The exact list of reasons is expected. The answers of 0.1-draft let this one pass."
+    },
+    {
+      "id": "NG-NC-24",
+      "wrongImplementation": "Always shows the original, also after an acceptance.",
+      "mustFail": [
+        "NG-06",
+        "NG-166",
+        "NG-60",
+        "NG-61",
+        "NG-103",
+        "NG-63",
+        "NG-64",
+        "NG-65"
+      ],
+      "why": "The rewording must be shown exactly as supplied."
+    },
+    {
+      "id": "NG-NC-25",
+      "wrongImplementation": "Lists the right reasons in the order in which it found them.",
+      "mustFail": [
+        "NG-04",
+        "NG-07",
+        "NG-46"
+      ],
+      "why": "The order is fixed, and the order of the words differs from it."
+    },
+    {
+      "id": "NG-NC-26",
+      "wrongImplementation": "Reads 'rose' and 'increased', and 'fell' and 'decreased', as one word everywhere.",
+      "mustFail": [
+        "NG-96",
+        "NG-108"
+      ],
+      "why": "The two words mean the same only for a measured amount and before a percent figure."
+    },
+    {
+      "id": "NG-NC-27",
+      "wrongImplementation": "Gives the same ruleset identifier with and without a caller's pairs.",
+      "mustFail": [
+        "NG-78"
+      ],
+      "why": "The identifier must change with the configuration."
+    },
+    {
+      "id": "NG-NC-28",
+      "wrongImplementation": "Accepts a change of order when all words and figures return.",
+      "mustFail": [
+        "NG-01",
+        "NG-02",
+        "NG-16",
+        "NG-24",
+        "NG-26",
+        "NG-38",
+        "NG-39",
+        "NG-45"
+      ],
+      "why": "In each, only the order differs."
+    },
+    {
+      "id": "NG-NC-29",
+      "wrongImplementation": "Reads every contraction of 'not' as two words, whatever follows.",
+      "mustFail": [
+        "NG-84",
+        "NG-107",
+        "NG-113"
+      ],
+      "why": "\"Is not to\" and \"isn't to\" can say opposite things."
+    },
+    {
+      "id": "NG-NC-30",
+      "wrongImplementation": "Reads every run of white space as one space.",
+      "mustFail": [
+        "NG-86",
+        "NG-87",
+        "NG-109",
+        "NG-115"
+      ],
+      "why": "A line break can end a statement, and a space can separate two numbers."
+    },
+    {
+      "id": "NG-NC-31",
+      "wrongImplementation": "Drops the commas of every grouped number.",
+      "mustFail": [
+        "NG-62",
+        "NG-88",
+        "NG-130"
+      ],
+      "why": "Without a currency symbol or a percent sign it can be a list of numbers."
+    },
+    {
+      "id": "NG-NC-32",
+      "wrongImplementation": "Applies the named differences inside links and email addresses.",
+      "mustFail": [
+        "NG-89",
+        "NG-90"
+      ],
+      "why": "Another character is another address."
+    },
+    {
+      "id": "NG-NC-33",
+      "wrongImplementation": "Uses a caller's pair wherever its words stand.",
+      "mustFail": [
+        "NG-91",
+        "NG-92"
+      ],
+      "why": "A pair must not replace a name or hide exchanged roles."
+    },
+    {
+      "id": "NG-NC-34",
+      "wrongImplementation": "Matches marks by their character alone.",
+      "mustFail": [
+        "NG-94"
+      ],
+      "why": "The same character can be a sign or a dash."
+    },
+    {
+      "id": "NG-NC-35",
+      "wrongImplementation": "Compares a caller's words with the lists as they are spelled.",
+      "mustFail": [
+        "NG-93"
+      ],
+      "why": "The months stand in the list with a capital."
+    },
+    {
+      "id": "NG-NC-36",
+      "wrongImplementation": "Stops a set at the first sentence that is not valid.",
+      "mustFail": [
+        "NG-100"
+      ],
+      "why": "Every sentence of a set is checked."
+    },
+    {
+      "id": "NG-NC-37",
+      "wrongImplementation": "Looks at each text and each pair on its own before it uses a caller's pair.",
+      "mustFail": [
+        "NG-104",
+        "NG-105"
+      ],
+      "why": "Two roles can change places between a singular and a plural, or between two sentences."
+    },
+    {
+      "id": "NG-NC-38",
+      "wrongImplementation": "Uses a caller's pair inside quotation marks.",
+      "mustFail": [
+        "NG-106",
+        "NG-114",
+        "NG-119"
+      ],
+      "why": "A quoted word is not the same as another word."
+    },
+    {
+      "id": "NG-NC-39",
+      "wrongImplementation": "Reads every dash before a figure as a minus.",
+      "mustFail": [
+        "NG-99",
+        "NG-110",
+        "NG-131",
+        "NG-143"
+      ],
+      "why": "It can be a range or an option of a command."
+    },
+    {
+      "id": "NG-NC-40",
+      "wrongImplementation": "Looks for the other phrase of a caller's pair only at the start of a word.",
+      "mustFail": [
+        "NG-112"
+      ],
+      "why": "One party would take the place of the other."
+    },
+    {
+      "id": "NG-NC-41",
+      "wrongImplementation": "Keeps tabs and line breaks, and reads every run of spaces as one.",
+      "mustFail": [
+        "NG-115"
+      ],
+      "why": "Spaces can make columns."
+    },
+    {
+      "id": "NG-NC-42",
+      "wrongImplementation": "Knows a link only by its scheme, \"www.\" or \"mailto:\", or uses a caller's pair inside one.",
+      "mustFail": [
+        "NG-118",
+        "NG-141"
+      ],
+      "why": "A pair would lead the reader to another site."
+    },
+    {
+      "id": "NG-NC-43",
+      "wrongImplementation": "Uses a caller's pair after any word.",
+      "mustFail": [
+        "NG-120"
+      ],
+      "why": "A word to be typed is not a word of the sentence."
+    },
+    {
+      "id": "NG-NC-44",
+      "wrongImplementation": "Looks only at the word after a contraction.",
+      "mustFail": [
+        "NG-121",
+        "NG-122",
+        "NG-140",
+        "NG-152",
+        "NG-153",
+        "NG-161",
+        "NG-162",
+        "NG-163"
+      ],
+      "why": "\"Not\" can belong to a value or to a noun."
+    },
+    {
+      "id": "NG-NC-45",
+      "wrongImplementation": "Reads \"percent\" after any figure as its sign.",
+      "mustFail": [
+        "NG-123",
+        "NG-124",
+        "NG-142"
+      ],
+      "why": "The figure can be a year, and the sign can mean a remainder."
+    },
+    {
+      "id": "NG-NC-46",
+      "wrongImplementation": "Reads each run of white space as one space in quoted text.",
+      "mustFail": [
+        "NG-125"
+      ],
+      "why": "Quoted text must stay as it is."
+    },
+    {
+      "id": "NG-NC-47",
+      "wrongImplementation": "Uses a named difference although one side holds both of its forms.",
+      "mustFail": [
+        "NG-126",
+        "NG-149"
+      ],
+      "why": "A sentence about the two forms would be turned round."
+    },
+    {
+      "id": "NG-NC-48",
+      "wrongImplementation": "Looks for layout in each text of a set, and only for tabs and line breaks.",
+      "mustFail": [
+        "NG-127"
+      ],
+      "why": "A table can be sent line by line."
+    },
+    {
+      "id": "NG-NC-49",
+      "wrongImplementation": "Looks for the other phrase of a caller's pair only as it is written.",
+      "mustFail": [
+        "NG-128",
+        "NG-139",
+        "NG-146",
+        "NG-158"
+      ],
+      "why": "Two parties would become one."
+    },
+    {
+      "id": "NG-NC-50",
+      "wrongImplementation": "Uses T8 although the text goes on.",
+      "mustFail": [
+        "NG-138"
+      ],
+      "why": "What follows can take its meaning from the replaced word."
+    },
+    {
+      "id": "NG-NC-51",
+      "wrongImplementation": "Reads \"mustn't\" as \"must not\".",
+      "mustFail": [
+        "NG-145"
+      ],
+      "why": "\"Must not\" can be a conclusion."
+    },
+    {
+      "id": "NG-NC-52",
+      "wrongImplementation": "Lets a word of a caller's pair fulfil a condition of a named difference.",
+      "mustFail": [
+        "NG-147"
+      ],
+      "why": "The other text can hold a word that the condition keeps out."
+    },
+    {
+      "id": "NG-NC-53",
+      "wrongImplementation": "Drops white space at the end of the texts of a set.",
+      "mustFail": [
+        "NG-150"
+      ],
+      "why": "Line ends show which words belong together."
+    },
+    {
+      "id": "NG-NC-54",
+      "wrongImplementation": "Does not know character references as quoting.",
+      "mustFail": [
+        "NG-151",
+        "NG-165"
+      ],
+      "why": "Quoted text must stay as it is."
+    },
+    {
+      "id": "NG-NC-55",
+      "wrongImplementation": "Uses two pairs whose second phrases are forms of one word for two parties.",
+      "mustFail": [
+        "NG-155"
+      ],
+      "why": "Two parties would get one name."
+    },
+    {
+      "id": "NG-NC-56",
+      "wrongImplementation": "Counts the digits after a period when it looks for both forms of an amount.",
+      "mustFail": [
+        "NG-148"
+      ],
+      "why": "An amount with cents is no other form of a grouped one."
+    },
+    {
+      "id": "NG-NC-57",
+      "wrongImplementation": "Takes every & for quoting.",
+      "mustFail": [
+        "NG-160"
+      ],
+      "why": "Names such as R&D would lose every named difference."
+    },
+    {
+      "id": "NG-NC-58",
+      "wrongImplementation": "Refuses two pairs for the singular and the plural of one word.",
+      "mustFail": [
+        "NG-159"
+      ],
+      "why": "An irregular plural can only be declared this way."
+    },
+    {
+      "id": "NG-NC-59",
+      "wrongImplementation": "Knows only the quotation marks of English text.",
+      "mustFail": [
+        "NG-164"
+      ],
+      "why": "Text to be typed can stand between other marks."
+    },
+    {
+      "id": "NG-NC-60",
+      "wrongImplementation": "Reads every run of white space as one space.",
+      "mustFail": [
+        "NG-57",
+        "NG-167",
+        "NG-170"
+      ],
+      "why": "A row of spaces can show a blank."
+    },
+    {
+      "id": "NG-NC-61",
+      "wrongImplementation": "Drops all white space at the start and end of a single text.",
+      "mustFail": [
+        "NG-168",
+        "NG-169",
+        "NG-172"
+      ],
+      "why": "A blank can stand there too."
+    },
+    {
+      "id": "NG-NC-62",
+      "wrongImplementation": "Keeps every row of spaces, also two after a sentence.",
+      "mustFail": [
+        "NG-166",
+        "NG-173"
+      ],
+      "why": "This is the usual spacing after a sentence."
+    }
+  ]
+}

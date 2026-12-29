@@ -1,0 +1,430 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:protabyte:protabyte.narration-guard:types:0.2.0-draft",
+  "title": "Narration guard: data shapes",
+  "description": "Draft. Derived from docs/SPECIFICATION.md, which governs where the two differ. Field names follow the shared fixtures.",
+  "$defs": {
+    "CheckRequest": {
+      "description": "Any text is taken. Empty, blank and overlong text is answered with a refusal, so the shape does not refuse it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original",
+        "rewording"
+      ],
+      "properties": {
+        "original": {
+          "type": "string"
+        },
+        "rewording": {
+          "type": "string"
+        },
+        "replacements": {
+          "$ref": "#/$defs/Replacements"
+        },
+        "evaluator": {
+          "$ref": "#/$defs/EvaluatorStandIn"
+        }
+      }
+    },
+    "SetRequest": {
+      "description": "An index that is missing, repeated or unknown is answered with set-mismatch, so the shape does not refuse it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "originals",
+        "rewordings"
+      ],
+      "properties": {
+        "originals": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "rewordings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "index",
+              "text"
+            ],
+            "properties": {
+              "index": {
+                "type": "integer"
+              },
+              "text": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "replacements": {
+          "$ref": "#/$defs/Replacements"
+        },
+        "evaluator": {
+          "$ref": "#/$defs/EvaluatorStandIn"
+        }
+      }
+    },
+    "Replacements": {
+      "description": "Pairs of phrases: one of the original, and the one that may take its place. The rules for the words of a pair cannot be said in this schema (NG-R035).",
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "EvaluatorStandIn": {
+      "description": "The fixture form of a host-supplied evaluator: what the stand-in does when it is called. No fixture has one that times out or returns something unusable, although NG-R029 names both.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "behaviour"
+      ],
+      "properties": {
+        "behaviour": {
+          "enum": [
+            "says-faithful",
+            "says-unfaithful",
+            "says-insufficient",
+            "throws"
+          ]
+        }
+      }
+    },
+    "Verdict": {
+      "enum": [
+        "accepted-by-checks",
+        "refused"
+      ]
+    },
+    "CheckAnswer": {
+      "description": "reasons is in the order of the list below, without repeats. It is empty when accepted and never empty when refused. That order cannot be said in this schema.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "text",
+        "reasons",
+        "ruleset",
+        "semantic"
+      ],
+      "properties": {
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "text": {
+          "description": "The rewording when accepted, otherwise the original, exactly as supplied.",
+          "type": "string"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "configuration-invalid",
+              "input-invalid",
+              "too-long",
+              "link-or-markup",
+              "sensitive-text",
+              "unsupported-characters",
+              "quantity-changed",
+              "negation-changed",
+              "certainty-changed",
+              "time-changed",
+              "direction-changed",
+              "status-changed",
+              "scope-changed",
+              "causal-changed",
+              "entity-changed",
+              "binding-changed",
+              "instruction-added",
+              "sentence-structure-changed",
+              "content-changed",
+              "evaluator-refused",
+              "evaluator-unavailable"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "ruleset": {
+          "$ref": "#/$defs/Ruleset"
+        },
+        "semantic": {
+          "$ref": "#/$defs/Semantic"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "verdict"
+            ],
+            "properties": {
+              "verdict": {
+                "const": "accepted-by-checks"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "maxItems": 0
+              },
+              "semantic": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "not-run",
+                      "passed"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "verdict"
+            ],
+            "properties": {
+              "verdict": {
+                "const": "refused"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "minItems": 1
+              },
+              "semantic": {
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "not-run",
+                      "refused",
+                      "unavailable"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Ruleset": {
+      "description": "NG-R042. The digest itself cannot be checked in this schema.",
+      "type": "string",
+      "pattern": "^ng-ruleset-1(\\+([0-9a-f]{64}|invalid))?$"
+    },
+    "Semantic": {
+      "description": "A judgement, kept apart from the rule reasons (NG-R027). The last three members are null exactly when no evaluator was called.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evaluator",
+        "kind",
+        "runKind"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not-run",
+            "passed",
+            "refused",
+            "unavailable"
+          ]
+        },
+        "evaluator": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "model",
+            "human",
+            null
+          ]
+        },
+        "runKind": {
+          "enum": [
+            "synthetic",
+            "replayed",
+            "live",
+            null
+          ]
+        }
+      },
+      "if": {
+        "required": [
+          "status"
+        ],
+        "properties": {
+          "status": {
+            "const": "not-run"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "evaluator": {
+            "type": "null"
+          },
+          "kind": {
+            "type": "null"
+          },
+          "runKind": {
+            "type": "null"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "evaluator": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "model",
+              "human"
+            ]
+          },
+          "runKind": {
+            "enum": [
+              "synthetic",
+              "replayed",
+              "live"
+            ]
+          }
+        }
+      }
+    },
+    "SetAnswer": {
+      "description": "refusedIndexes is ascending. It is empty when the set is accepted, and when it is refused as a whole.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "verdict",
+        "texts",
+        "reasons",
+        "refusedIndexes",
+        "ruleset",
+        "semantic"
+      ],
+      "properties": {
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        },
+        "texts": {
+          "description": "All rewordings in the order of the originals, or all originals.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "configuration-invalid",
+              "input-invalid",
+              "set-mismatch",
+              "too-long",
+              "link-or-markup",
+              "sensitive-text",
+              "unsupported-characters",
+              "quantity-changed",
+              "negation-changed",
+              "certainty-changed",
+              "time-changed",
+              "direction-changed",
+              "status-changed",
+              "scope-changed",
+              "causal-changed",
+              "entity-changed",
+              "binding-changed",
+              "instruction-added",
+              "sentence-structure-changed",
+              "content-changed",
+              "evaluator-refused",
+              "evaluator-unavailable"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "ruleset": {
+          "$ref": "#/$defs/Ruleset"
+        },
+        "semantic": {
+          "$ref": "#/$defs/Semantic"
+        },
+        "refusedIndexes": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uniqueItems": true
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "verdict"
+            ],
+            "properties": {
+              "verdict": {
+                "const": "accepted-by-checks"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "maxItems": 0
+              },
+              "refusedIndexes": {
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "verdict"
+            ],
+            "properties": {
+              "verdict": {
+                "const": "refused"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reasons": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

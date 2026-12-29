@@ -1,0 +1,36 @@
+# Protabyte NarrationGuard
+
+**v0 · Experimental C# source preview** · .NET 10 · Apache-2.0
+
+Who lent money to whom? A rewrite can keep every word and still reverse the roles. NarrationGuard compares an English sentence with a proposed rewrite using explicit rules. When it refuses a change, it returns the original sentence and the reasons.
+
+## Try a role reversal
+
+```sh
+dotnet run --project examples/Quickstart
+```
+
+```text
+Refused (BindingChanged)
+Priya lent Marco 20 dollars.
+```
+
+The [example](examples/Quickstart/Program.cs) checks the result as well as printing it. Follow the same example through case NG-01 in the [synthetic cases](conformance/cases.json), requirement NG-R014 in the [behavior contract](docs/SPECIFICATION.md) and the [implementation](src/Protabyte.NarrationGuard).
+
+## Verify the preview
+
+Run `sh check.sh` from the repository root with .NET SDK 10. No external package or model account is needed. The script checks the pinned inputs and runner, native behavior, handling of disabled Unicode normalization and the 173 ordinary cases.
+
+| For | Start here |
+|---|---|
+| Calling the library | [C# interface](docs/INTERFACES.md) |
+| Reviewing human-readable examples | [Gherkin features](features) |
+| Building another runner | [Capability](contract/capability.json), [suite](contract/suite.json), [data types](contract/types.schema.json), [rules](contract/ruleset-1.json) |
+
+The runner reads case data directly. Feature files illustrate the behavior. The contract uses the experimental 0.2-draft vocabulary. See the [Protabyte specification](https://github.com/Protabyte/Specification-for-Autonomous-Systems) for the broader approach.
+
+## Evaluation limits
+
+**Keep the original authoritative.** AcceptedByChecks means the configured checks allowed the edit. In a separate evaluation the guard accepted some meaning-changing rewrites and refused many harmless ones. The ordinary cases cannot establish semantic fidelity. Do not approve or publish content automatically on the strength of this result.
+
+An optional evaluator may add a refusal. No model provider is included. Use synthetic text when experimenting and review the [security guidance](SECURITY.md) before reporting an issue.

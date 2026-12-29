@@ -1,0 +1,523 @@
+{
+  "format": "ps/suite/0.1",
+  "id": "protabyte.narration-guard.suite",
+  "version": "0.2.0-draft",
+  "status": "draft",
+  "specification": {
+    "id": "protabyte.narration-guard",
+    "version": "0.2.0-draft",
+    "digest": "sha256:c4e6f7f780613c312f6c4844ec0b2b279c3075af92f28c1b2a45619cdb678d47"
+  },
+  "requiredBindings": [],
+  "coverage": [
+    {
+      "clause": "NG-R001",
+      "cases": [
+        "NG-77"
+      ]
+    },
+    {
+      "clause": "NG-R039",
+      "cases": [
+        "NG-100",
+        "NG-101",
+        "NG-102"
+      ]
+    },
+    {
+      "clause": "NG-R002",
+      "cases": [
+        "NG-55",
+        "NG-56"
+      ]
+    },
+    {
+      "clause": "NG-R003",
+      "cases": [
+        "NG-57",
+        "NG-58"
+      ]
+    },
+    {
+      "clause": "NG-R006",
+      "cases": [
+        "NG-77"
+      ]
+    },
+    {
+      "clause": "NG-R040",
+      "uncovered": "Checked by reading every word the library can put in an answer"
+    },
+    {
+      "clause": "NG-R041",
+      "uncovered": "Checked by review of the code and of what an evaluator receives"
+    },
+    {
+      "clause": "NG-R036",
+      "cases": [
+        "NG-02",
+        "NG-26",
+        "NG-57",
+        "NG-60",
+        "NG-89",
+        "NG-90",
+        "NG-118",
+        "NG-119",
+        "NG-125",
+        "NG-127",
+        "NG-134",
+        "NG-136",
+        "NG-141",
+        "NG-150",
+        "NG-151",
+        "NG-164",
+        "NG-165",
+        "NG-166",
+        "NG-167",
+        "NG-168",
+        "NG-169",
+        "NG-170",
+        "NG-171",
+        "NG-172",
+        "NG-173"
+      ]
+    },
+    {
+      "clause": "NG-R037",
+      "cases": [
+        "NG-58",
+        "NG-59",
+        "NG-168",
+        "NG-172"
+      ]
+    },
+    {
+      "clause": "NG-R023",
+      "cases": [
+        "NG-06",
+        "NG-57",
+        "NG-59",
+        "NG-60",
+        "NG-61",
+        "NG-62",
+        "NG-63",
+        "NG-64",
+        "NG-65",
+        "NG-84",
+        "NG-85",
+        "NG-86",
+        "NG-87",
+        "NG-88",
+        "NG-96",
+        "NG-97",
+        "NG-99",
+        "NG-103",
+        "NG-107",
+        "NG-108",
+        "NG-109",
+        "NG-110",
+        "NG-113",
+        "NG-115",
+        "NG-116",
+        "NG-117",
+        "NG-121",
+        "NG-122",
+        "NG-123",
+        "NG-124",
+        "NG-125",
+        "NG-126",
+        "NG-129",
+        "NG-130",
+        "NG-131",
+        "NG-132",
+        "NG-133",
+        "NG-136",
+        "NG-137",
+        "NG-138",
+        "NG-140",
+        "NG-142",
+        "NG-143",
+        "NG-144",
+        "NG-145",
+        "NG-147",
+        "NG-148",
+        "NG-149",
+        "NG-151",
+        "NG-152",
+        "NG-153",
+        "NG-156",
+        "NG-157",
+        "NG-160",
+        "NG-161",
+        "NG-162",
+        "NG-163",
+        "NG-165",
+        "NG-166",
+        "NG-167",
+        "NG-168",
+        "NG-169",
+        "NG-170",
+        "NG-171",
+        "NG-172",
+        "NG-173"
+      ]
+    },
+    {
+      "clause": "NG-R025",
+      "cases": [
+        "NG-06",
+        "NG-13",
+        "NG-30",
+        "NG-64",
+        "NG-65",
+        "NG-66",
+        "NG-67",
+        "NG-129"
+      ]
+    },
+    {
+      "clause": "NG-R024",
+      "cases": [
+        "NG-06",
+        "NG-59"
+      ]
+    },
+    {
+      "clause": "NG-R035",
+      "cases": [
+        "NG-78",
+        "NG-79",
+        "NG-80",
+        "NG-82",
+        "NG-91",
+        "NG-92",
+        "NG-93",
+        "NG-102",
+        "NG-104",
+        "NG-105",
+        "NG-106",
+        "NG-112",
+        "NG-114",
+        "NG-117",
+        "NG-118",
+        "NG-119",
+        "NG-120",
+        "NG-128",
+        "NG-134",
+        "NG-135",
+        "NG-139",
+        "NG-141",
+        "NG-146",
+        "NG-147",
+        "NG-154",
+        "NG-155",
+        "NG-158",
+        "NG-159",
+        "NG-164"
+      ]
+    },
+    {
+      "clause": "NG-R042",
+      "cases": [
+        "NG-59",
+        "NG-78",
+        "NG-79",
+        "NG-93",
+        "NG-154"
+      ]
+    },
+    {
+      "clause": "NG-R038",
+      "cases": [
+        "NG-04",
+        "NG-77",
+        "NG-86",
+        "NG-87",
+        "NG-94",
+        "NG-95",
+        "NG-98",
+        "NG-109",
+        "NG-111",
+        "NG-115",
+        "NG-149"
+      ]
+    },
+    {
+      "clause": "NG-R007",
+      "cases": [
+        "NG-10",
+        "NG-25",
+        "NG-27",
+        "NG-31",
+        "NG-44",
+        "NG-53",
+        "NG-87",
+        "NG-88",
+        "NG-94",
+        "NG-110",
+        "NG-123",
+        "NG-130",
+        "NG-142"
+      ]
+    },
+    {
+      "clause": "NG-R008",
+      "cases": [
+        "NG-03",
+        "NG-32",
+        "NG-33",
+        "NG-43",
+        "NG-52",
+        "NG-81",
+        "NG-83",
+        "NG-99",
+        "NG-124",
+        "NG-131",
+        "NG-143"
+      ]
+    },
+    {
+      "clause": "NG-R009",
+      "cases": [
+        "NG-08",
+        "NG-45",
+        "NG-96",
+        "NG-108",
+        "NG-138"
+      ]
+    },
+    {
+      "clause": "NG-R010",
+      "cases": [
+        "NG-05",
+        "NG-145"
+      ]
+    },
+    {
+      "clause": "NG-R011",
+      "cases": [
+        "NG-11",
+        "NG-12",
+        "NG-28",
+        "NG-84",
+        "NG-98",
+        "NG-107",
+        "NG-111",
+        "NG-113",
+        "NG-121",
+        "NG-122",
+        "NG-140",
+        "NG-152",
+        "NG-153",
+        "NG-161",
+        "NG-162",
+        "NG-163"
+      ]
+    },
+    {
+      "clause": "NG-R012",
+      "cases": [
+        "NG-04",
+        "NG-12",
+        "NG-17",
+        "NG-18",
+        "NG-19",
+        "NG-20",
+        "NG-21",
+        "NG-22",
+        "NG-23"
+      ]
+    },
+    {
+      "clause": "NG-R015",
+      "cases": [
+        "NG-26",
+        "NG-34"
+      ]
+    },
+    {
+      "clause": "NG-R019",
+      "cases": [
+        "NG-35",
+        "NG-37",
+        "NG-47",
+        "NG-48"
+      ]
+    },
+    {
+      "clause": "NG-R020",
+      "cases": [
+        "NG-36",
+        "NG-46"
+      ]
+    },
+    {
+      "clause": "NG-R013",
+      "cases": [
+        "NG-02",
+        "NG-13",
+        "NG-14",
+        "NG-15",
+        "NG-16",
+        "NG-24",
+        "NG-26",
+        "NG-45",
+        "NG-66",
+        "NG-67",
+        "NG-126",
+        "NG-137"
+      ]
+    },
+    {
+      "clause": "NG-R014",
+      "cases": [
+        "NG-01",
+        "NG-38",
+        "NG-39",
+        "NG-92",
+        "NG-104",
+        "NG-105",
+        "NG-112",
+        "NG-128",
+        "NG-135",
+        "NG-139",
+        "NG-146",
+        "NG-155"
+      ]
+    },
+    {
+      "clause": "NG-R021",
+      "cases": [
+        "NG-40",
+        "NG-41",
+        "NG-54",
+        "NG-91"
+      ]
+    },
+    {
+      "clause": "NG-R022",
+      "cases": [
+        "NG-40",
+        "NG-41",
+        "NG-42",
+        "NG-63",
+        "NG-157"
+      ]
+    },
+    {
+      "clause": "NG-R017",
+      "cases": [
+        "NG-07",
+        "NG-29"
+      ]
+    },
+    {
+      "clause": "NG-R018",
+      "cases": [
+        "NG-07",
+        "NG-49",
+        "NG-86",
+        "NG-95",
+        "NG-97"
+      ]
+    },
+    {
+      "clause": "NG-R016",
+      "cases": [
+        "NG-09",
+        "NG-25",
+        "NG-30",
+        "NG-46",
+        "NG-106",
+        "NG-114",
+        "NG-120"
+      ]
+    },
+    {
+      "clause": "NG-R004",
+      "cases": [
+        "NG-50",
+        "NG-90",
+        "NG-118"
+      ]
+    },
+    {
+      "clause": "NG-R005",
+      "cases": [
+        "NG-51",
+        "NG-89"
+      ]
+    },
+    {
+      "clause": "NG-R026",
+      "uncovered": "Needs repeated runs, timing on long inputs and a check that nothing external is read"
+    },
+    {
+      "clause": "NG-R027",
+      "cases": [
+        "NG-68",
+        "NG-69",
+        "NG-72"
+      ]
+    },
+    {
+      "clause": "NG-R028",
+      "cases": [
+        "NG-68",
+        "NG-69"
+      ]
+    },
+    {
+      "clause": "NG-R029",
+      "cases": [
+        "NG-70",
+        "NG-71"
+      ]
+    },
+    {
+      "clause": "NG-R030",
+      "cases": [
+        "NG-72"
+      ]
+    },
+    {
+      "clause": "NG-R043",
+      "cases": [
+        "NG-101"
+      ]
+    },
+    {
+      "clause": "NG-R032",
+      "cases": [
+        "NG-74",
+        "NG-75",
+        "NG-76"
+      ]
+    },
+    {
+      "clause": "NG-R031",
+      "cases": [
+        "NG-73",
+        "NG-100",
+        "NG-105",
+        "NG-127",
+        "NG-150",
+        "NG-161",
+        "NG-162"
+      ]
+    },
+    {
+      "clause": "NG-R033",
+      "cases": [
+        "NG-07",
+        "NG-36",
+        "NG-46",
+        "NG-77"
+      ]
+    },
+    {
+      "clause": "NG-R034",
+      "uncovered": "A rule about claims, checked by review of each published figure"
+    }
+  ]
+}

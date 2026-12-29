@@ -1,0 +1,11 @@
+{
+  "sha256": {
+    "conformance/cases.json": "5e3ac3647ee28841a54d48e3f84c77f7d06b9ce303561a475f0b372fa6415caa",
+    "conformance/controls.json": "fc2888dcf8bd25216bff23c520d486e9d2a54a90db97ab5fc43b866f69264759",
+    "contract/ruleset-1.json": "91c0b2db9caf7663a513b5e967d43b1642d845bae5f9557491de45d2b130f547",
+    "docs/SPECIFICATION.md": "567df1e25cf9ffef3e1b3de6d0063bd4c575c256a7955aee70c10001beb6310d",
+    "contract/capability.json": "c4e6f7f780613c312f6c4844ec0b2b279c3075af92f28c1b2a45619cdb678d47",
+    "contract/suite.json": "df99f292f69188ce2c0ac53cc71c3d6cd7e3ecb0e3476a37b494e495d1c3344c",
+    "contract/types.schema.json": "e29df9e1f54e40b8a820027e70eac609eb65be2407e1fefa30bb7da49454c66f"
+  }
+}
