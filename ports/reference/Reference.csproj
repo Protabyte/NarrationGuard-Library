@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Protabyte.NarrationGuard/Protabyte.NarrationGuard.csproj" />
+    <Compile Include="../../tests/Protabyte.NarrationGuard.Cases/ISubject.cs" />
+    <Compile Include="../../tests/Protabyte.NarrationGuard.Cases/LibrarySubject.cs" />
+  </ItemGroup>
+</Project>

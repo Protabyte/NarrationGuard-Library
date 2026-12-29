@@ -1,0 +1,16 @@
+[package]
+name = "narrationguard"
+version = "0.0.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[[example]]
+name = "cases"
+path = "cases.rs"
+
+[dependencies]
+icu_normalizer = { version = "2.4", default-features = false, features = ["compiled_data", "utf8_iter"] }
+
+[dev-dependencies]
+serde_json = "1"

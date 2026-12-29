@@ -1,8 +1,10 @@
 # Protabyte NarrationGuard
 
-**v0 · Experimental C# source preview** · .NET 10 · Apache-2.0
+**v0 · Experimental source previews** · C#, Go, JavaScript, Python and Rust · Apache-2.0
 
 Who lent money to whom? A rewrite can keep every word and still reverse the roles. NarrationGuard compares an English sentence with a proposed rewrite using explicit rules. When it refuses a change, it returns the original sentence and the reasons.
+
+See the [four native ports](ports/README.md) for quickstarts and a five-language comparison. The ports support deterministic checks and synchronous local evaluators. C# also offers cancellation and evaluator timeouts.
 
 ## Try a role reversal
 
@@ -19,7 +21,7 @@ The [example](examples/Quickstart/Program.cs) checks the result as well as print
 
 ## Verify the preview
 
-Run `sh check.sh` from the repository root with .NET SDK 10. No external package or model account is needed. The script checks the pinned inputs and runner, native behavior, handling of disabled Unicode normalization and the 173 ordinary cases.
+For C#, run `sh check.sh` from the repository root with .NET SDK 10. No external package or model account is needed. The script checks the pinned inputs and runner, native behavior, handling of disabled Unicode normalization and the 173 ordinary cases.
 
 | For | Start here |
 |---|---|
