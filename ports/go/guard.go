@@ -233,7 +233,7 @@ func parse(raw string, many bool) *passage {
 	p.text = string(s)
 	p.locked = len(p.addr) > 0 || reference.MatchString(p.text)
 	for i, c := range s {
-		if has(fixed, string(c)) || strings.ContainsRune("\t\n\v\f\r\x85\u2028\u2029", c) || (c == '\'' || c == '’') && !alnum(at(s, i-1)) || many && space(c) && (i == 0 || i+1 == len(s) || space(at(s, i+1))) {
+		if has(fixed, string(c)) || strings.ContainsRune("\t\n\v\f\r\u0085\u2028\u2029", c) || (c == '\'' || c == '’') && !alnum(at(s, i-1)) || many && space(c) && (i == 0 || i+1 == len(s) || space(at(s, i+1))) {
 			p.locked = true
 		}
 	}
