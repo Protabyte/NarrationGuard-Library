@@ -2,6 +2,8 @@
 
 Each port runs its own rule engine. The C# reference is used only during comparisons. All five implementations use the same [behavior specification](../docs/SPECIFICATION.md), [vocabulary](../contract/ruleset-1.json) and [ordinary cases](../conformance/cases.json).
 
+Do not rely on it to protect meaning: it [failed its blind test](../README.md#evaluation-limits).
+
 ## Try a rewrite
 
 Run any one command from the repository root. Each example swaps the lender and borrower, checks the refusal and prints the original sentence.

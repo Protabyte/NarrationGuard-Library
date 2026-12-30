@@ -4,6 +4,8 @@
 
 Who lent money to whom? A rewrite can keep every word and still reverse the roles. NarrationGuard compares an English sentence with a proposed rewrite using explicit rules. When it refuses a change, it returns the original sentence and the reasons.
 
+Do not rely on it to protect meaning: it [failed its blind test](#evaluation-limits).
+
 See the [four native ports](ports/README.md) for quickstarts and a five-language comparison. The ports support deterministic checks and synchronous local evaluators. C# also offers cancellation and evaluator timeouts.
 
 ## Try a role reversal
@@ -33,6 +35,6 @@ The runner reads case data directly. Feature files illustrate the behavior. The 
 
 ## Evaluation limits
 
-**Keep the original authoritative.** AcceptedByChecks means the configured checks allowed the edit. In a separate evaluation the guard accepted some meaning-changing rewrites and refused many harmless ones. The ordinary cases cannot establish semantic fidelity. Do not approve or publish content automatically on the strength of this result.
+**Keep the original authoritative.** AcceptedByChecks means the configured checks allowed the edit. **The rules failed their one blind test.** On 28 December 2026 the C# version accepted 29 of 59 rewrites that changed the meaning in ways its rules are meant to catch. The limit was zero. It accepted none of 200 other meaning-changing rewrites and all 100 harmless ones within its scope, but none of 100 harmless free rewordings. The cause is not known. The other languages follow the same rules and were not part of that test. The ordinary cases cannot establish semantic fidelity. Do not approve or publish content automatically on the strength of this result.
 
 An optional evaluator may add a refusal. No model provider is included. Use synthetic text when experimenting and review the [security guidance](SECURITY.md) before reporting an issue.
